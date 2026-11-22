@@ -1710,8 +1710,11 @@ export default function CounterPOS() {
         },
       );
 
-      // Backend se created order lo
-      const createdOrder = res.data?.data || res.data?.order;
+      if (!res.data?.success) {
+        throw new Error(
+          res.data?.message || "Parcel order was not saved. Please retry.",
+        );
+      }
 
       setCart([]);
       if (!targetOrderId) setCustomerNameInput("");
@@ -1741,7 +1744,7 @@ export default function CounterPOS() {
 
     setLoading(true);
     try {
-      await axios.post(
+      const res = await axios.post(
         `${apiBase}/orders/counter-place`,
         {
           orderType: "DINE_IN_COUNTER",
@@ -1771,6 +1774,13 @@ export default function CounterPOS() {
           },
         },
       );
+
+      if (!res.data?.success) {
+        throw new Error(
+          res.data?.message ||
+            `Items were not added to Table ${selectedTable}. Please retry.`,
+        );
+      }
 
       showSuccess(`Items successfully added to Table ${selectedTable}!`);
       setCart([]);
