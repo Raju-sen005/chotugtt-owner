@@ -1046,6 +1046,17 @@ export default function BookingManagement() {
                             <p className="font-semibold text-[var(--text-primary)]">
                               {booking.customerName}
                             </p>
+                            {booking.channelSource === "channex" ||
+                            booking.otaName ||
+                            booking.otaReservationCode ? (
+                              <p className="mt-1 inline-flex items-center rounded-full border border-[var(--border)] bg-[var(--surface-muted)] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--brand-navy)]">
+                                OTA
+                                {booking.otaName ? ` · ${booking.otaName}` : ""}
+                                {booking.otaReservationCode
+                                  ? ` · ${booking.otaReservationCode}`
+                                  : ""}
+                              </p>
+                            ) : null}
                             <p className="text-xs text-[var(--text-muted)]">
                               {displayMobileNumber(booking.mobileNumber)}
                             </p>

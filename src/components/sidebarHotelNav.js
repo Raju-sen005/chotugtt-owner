@@ -12,6 +12,7 @@ export const HOTEL_ONLY_PLAN_CODES = Object.freeze([
 export const HOTEL_ONLY_NAV_PATHS = Object.freeze([
   "/rooms",
   "/bookings",
+  "/channel-manager",
   "/room-qr",
   "/room-folios",
   "/guests",

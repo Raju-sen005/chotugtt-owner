@@ -1,6 +1,6 @@
 /**
  * Label: Unit + Source-contract
- * Master commercial catalog — approved prices, categories, Channel Manager Coming Soon.
+ * Master commercial catalog — approved prices, categories, Channel Manager Available.
  * Does not hit HTTP, MongoDB, Razorpay, or browser.
  */
 
@@ -11,11 +11,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   APPROVED_ANNUAL_PRICES,
-  CHANNEL_MANAGER_COMING_SOON,
+  CHANNEL_MANAGER_AVAILABLE,
   COMMERCIAL_CATEGORIES,
   FOUNDATION_COMMERCIAL_PLANS,
   FOUNDATION_COMMERCIAL_PLAN_CODES,
-  getChannelManagerComingSoonPlans,
+  getChannelManagerAvailablePlans,
   getFoundationCommercialPlan,
   getFoundationPlansByCategory,
   HOTEL_GROWTH_FEATURE_KEYS,
@@ -60,7 +60,7 @@ describe("[Unit] Master commercial catalog metadata", () => {
       assert.ok(Array.isArray(plan.featureKeys));
       assert.ok(Array.isArray(plan.featureLabels));
       assert.equal(plan.purchasable, true);
-      assert.equal(typeof plan.channelManagerComingSoon, "boolean");
+      assert.equal(typeof plan.channelManagerAvailable, "boolean");
       assert.equal(APPROVED_ANNUAL_PRICES[plan.code] > 0, true, plan.code);
     }
   });
@@ -87,12 +87,13 @@ describe("[Unit] Master commercial catalog metadata", () => {
     assert.equal(pro.has("EVENT_MANAGEMENT"), true);
   });
 
-  it("Hotel Growth software keys match Hotel Starter (Channel Manager not a key)", () => {
+  it("Hotel Growth software keys are Hotel Starter + CHANNEL_MANAGER", () => {
     assert.deepEqual(
       sorted(HOTEL_GROWTH_FEATURE_KEYS),
-      sorted(HOTEL_STARTER_FEATURE_KEYS),
+      sorted([...HOTEL_STARTER_FEATURE_KEYS, "CHANNEL_MANAGER"]),
     );
-    assert.equal(HOTEL_GROWTH_FEATURE_KEYS.includes("CHANNEL_MANAGER"), false);
+    assert.equal(HOTEL_GROWTH_FEATURE_KEYS.includes("CHANNEL_MANAGER"), true);
+    assert.equal(HOTEL_STARTER_FEATURE_KEYS.includes("CHANNEL_MANAGER"), false);
   });
 
   it("Resort combinations are exact restaurant ∪ hotel tier unions", () => {
@@ -109,8 +110,8 @@ describe("[Unit] Master commercial catalog metadata", () => {
 });
 
 describe("[Unit] Channel Manager presentation", () => {
-  it("Coming Soon only on Hotel Growth and Resort *HOTEL_GROWTH plans", () => {
-    const codes = getChannelManagerComingSoonPlans().map((p) => p.code).sort();
+  it("Channel Manager Available callout only on Hotel Growth and Resort *HOTEL_GROWTH plans", () => {
+    const codes = getChannelManagerAvailablePlans().map((p) => p.code).sort();
     assert.deepEqual(codes, [
       "HOTEL_GROWTH",
       "RESORT_RESTAURANT_GROWTH_HOTEL_GROWTH",
@@ -118,25 +119,46 @@ describe("[Unit] Channel Manager presentation", () => {
       "RESORT_RESTAURANT_STARTER_HOTEL_GROWTH",
     ]);
     assert.equal(
-      getFoundationCommercialPlan("HOTEL_STARTER").channelManagerComingSoon,
+      getFoundationCommercialPlan("HOTEL_STARTER").channelManagerAvailable,
       false,
     );
     assert.equal(
       getFoundationCommercialPlan("RESORT_RESTAURANT_PRO_HOTEL_STARTER")
-        .channelManagerComingSoon,
+        .channelManagerAvailable,
       false,
     );
   });
 
-  it("never lists CHANNEL_MANAGER inside featureKeys", () => {
+  it("lists CHANNEL_MANAGER in featureKeys only for Hotel Growth entitlements", () => {
     for (const plan of FOUNDATION_COMMERCIAL_PLANS) {
+      const expectsCm =
+        plan.hotelTier === "HOTEL_GROWTH" || plan.code === "HOTEL_GROWTH";
       assert.equal(
         plan.featureKeys.includes("CHANNEL_MANAGER"),
-        false,
+        expectsCm,
         plan.code,
       );
+      assert.doesNotMatch(plan.description || "", /Coming Soon/i);
+      for (const label of plan.highlightLabels || []) {
+        assert.doesNotMatch(label, /Coming Soon/i);
+      }
     }
-    assert.equal(CHANNEL_MANAGER_COMING_SOON.status, "Coming Soon");
+    assert.equal(CHANNEL_MANAGER_AVAILABLE.status, "Available");
+    assert.doesNotMatch(CHANNEL_MANAGER_AVAILABLE.detail, /Coming Soon/i);
+  });
+
+  it("Hotel Starter checkout does not advertise Channel Manager", () => {
+    const starter = getFoundationCommercialPlan("HOTEL_STARTER");
+    assert.equal(starter.channelManagerAvailable, false);
+    assert.equal(starter.featureKeys.includes("CHANNEL_MANAGER"), false);
+    assert.equal(
+      starter.featureLabels.some((l) => /channel manager/i.test(l)),
+      false,
+    );
+    assert.equal(
+      starter.highlightLabels.some((l) => /channel manager/i.test(l)),
+      false,
+    );
   });
 });
 
@@ -202,7 +224,7 @@ describe("[Source-contract] Master UI wiring", () => {
     );
     assert.match(source, /formatPrice/);
     assert.match(source, /onSelectPlan/);
-    assert.match(source, /Coming Soon/);
+    assert.match(source, /CHANNEL_MANAGER_AVAILABLE/);
     assert.match(source, /Choose the Right Plan for Your Business/);
     assert.match(source, /Billed annually/);
     assert.doesNotMatch(source, /Pricing to be announced/);

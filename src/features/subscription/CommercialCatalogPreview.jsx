@@ -1,6 +1,6 @@
 import { Check, Sparkles } from "lucide-react";
 import {
-  CHANNEL_MANAGER_COMING_SOON,
+  CHANNEL_MANAGER_AVAILABLE,
   COMMERCIAL_CATEGORIES,
   getFoundationPlansByCategory,
   mergeServerPlanWithCopy,
@@ -210,14 +210,14 @@ export default function CommercialCatalogPreview({
                 ))}
               </ul>
 
-              {plan.channelManagerComingSoon ? (
-                <div className="mt-5 rounded-2xl border border-dashed border-amber-300 bg-amber-50 px-3.5 py-3">
-                  <p className="text-[11px] font-black uppercase tracking-wide text-amber-900">
-                    {CHANNEL_MANAGER_COMING_SOON.label} — Coming Soon / Not
-                    Available Yet
+              {plan.channelManagerAvailable ? (
+                <div className="mt-5 rounded-2xl border border-dashed border-emerald-300 bg-emerald-50 px-3.5 py-3">
+                  <p className="text-[11px] font-black uppercase tracking-wide text-emerald-900">
+                    {CHANNEL_MANAGER_AVAILABLE.label} —{" "}
+                    {CHANNEL_MANAGER_AVAILABLE.status}
                   </p>
-                  <p className="mt-1 text-[11px] leading-5 text-amber-900/80">
-                    {CHANNEL_MANAGER_COMING_SOON.detail}
+                  <p className="mt-1 text-[11px] leading-5 text-emerald-900/80">
+                    {CHANNEL_MANAGER_AVAILABLE.detail}
                   </p>
                 </div>
               ) : null}

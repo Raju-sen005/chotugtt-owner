@@ -73,10 +73,11 @@ describe("[Unit] Hotel-only plan detection", () => {
     }
   });
 
-  it("defines exactly five hotel operational paths in order", () => {
+  it("defines hotel operational paths in order including Channel Manager", () => {
     assert.deepEqual([...HOTEL_ONLY_NAV_PATHS], [
       "/rooms",
       "/bookings",
+      "/channel-manager",
       "/room-qr",
       "/room-folios",
       "/guests",
@@ -134,9 +135,11 @@ describe("[Unit] Hotel-only plan detection", () => {
 });
 
 describe("[Source] Sidebar hotel-only wiring", () => {
-  it("selects HOTEL_ONLY_NAV_ITEMS when hotelOnlyPlan", () => {
+  it("selects filtered hotel-only nav when hotelOnlyPlan", () => {
     assert.match(sidebarSrc, /hotelOnlyPlan\s*\n\s*\? \[/);
-    assert.match(sidebarSrc, /\.\.\.HOTEL_ONLY_NAV_ITEMS/);
+    assert.match(sidebarSrc, /\.\.\.hotelOnlyNavItems/);
+    assert.match(sidebarSrc, /HOTEL_ONLY_NAV_ITEMS\.filter/);
+    assert.match(sidebarSrc, /showChannelManager/);
   });
 
   it("disables live-orders query for hotel-only plans", () => {
@@ -146,7 +149,7 @@ describe("[Source] Sidebar hotel-only wiring", () => {
     );
   });
 
-  it("HOTEL_ONLY_NAV_ITEMS uses HOTEL_ONLY_NAV_PATHS indexes 0..4 in order", () => {
+  it("HOTEL_ONLY_NAV_ITEMS uses HOTEL_ONLY_NAV_PATHS indexes 0..5 in order", () => {
     const block = sidebarSrc.match(
       /const HOTEL_ONLY_NAV_ITEMS = Object\.freeze\(\[([\s\S]*?)\]\);/,
     );
@@ -154,7 +157,8 @@ describe("[Source] Sidebar hotel-only wiring", () => {
     for (let i = 0; i < HOTEL_ONLY_NAV_PATHS.length; i += 1) {
       assert.match(block[1], new RegExp(`HOTEL_ONLY_NAV_PATHS\\[${i}\\]`));
     }
-    assert.equal(block[1].includes("HOTEL_ONLY_NAV_PATHS[5]"), false);
+    assert.equal(block[1].includes("HOTEL_ONLY_NAV_PATHS[6]"), false);
+    assert.match(block[1], /Channel Manager/);
     for (const hidden of RESTAURANT_ONLY_PATHS) {
       assert.equal(
         block[1].includes(`"${hidden}"`),

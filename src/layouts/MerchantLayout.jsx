@@ -30,6 +30,9 @@ const MenuCatalog = lazy(() => import("../features/menu/MenuCatalog"));
 const StoreSettings = lazy(() => import("../features/settings/StoreSettings"));
 const TableMonitor = lazy(() => import("../components/TableMonitor"));
 const SuperAdminPanel = lazy(() => import("../features/admin/SuperAdminPanel"));
+const ChannelManagerAdminPage = lazy(
+  () => import("../features/admin/ChannelManagerAdminPage"),
+);
 const Analysis = lazy(() => import("../features/analysis/Analysis"));
 const Offers = lazy(() => import("../features/offers/Offers"));
 const Payment = lazy(() => import("../features/payment/Payment"));
@@ -50,6 +53,9 @@ const GuestManagement = lazy(
 );
 const BookingManagement = lazy(
   () => import("../features/bookings/BookingManagement"),
+);
+const ChannelManagerPage = lazy(
+  () => import("../features/channelManager/ChannelManagerPage"),
 );
 const RoomQrManagement = lazy(
   () => import("../features/roomQr/RoomQrManagement"),
@@ -285,6 +291,15 @@ export default function MerchantLayout() {
                   <Route path="/super-admin/supply" element={<SupplyAdmin />} />
 
                   <Route
+                    path="/super-admin/channel-manager"
+                    element={<ChannelManagerAdminPage />}
+                  />
+                  <Route
+                    path="/super-admin/channel-manager/:hotelId"
+                    element={<ChannelManagerAdminPage />}
+                  />
+
+                  <Route
                     path="*"
                     element={<Navigate to="/super-admin" replace />}
                   />
@@ -503,6 +518,18 @@ export default function MerchantLayout() {
                         fallback={merchantHomePath}
                       >
                         <BookingManagement />
+                      </FeatureRoute>
+                    }
+                  />
+                  <Route
+                    path="/channel-manager"
+                    element={
+                      <FeatureRoute
+                        user={user}
+                        feature={FEATURE_KEYS.CHANNEL_MANAGER}
+                        fallback={merchantHomePath}
+                      >
+                        <ChannelManagerPage />
                       </FeatureRoute>
                     }
                   />

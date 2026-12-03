@@ -21,6 +21,7 @@ import {
   BedDouble,
   ContactRound,
   CalendarCheck2,
+  Cable,
   QrCode,
   FileText,
 } from "lucide-react";
@@ -31,6 +32,7 @@ import { hasRoomBookingAccess } from "../features/bookings/bookingsAccess";
 import { hasRoomQrAccess } from "../features/roomQr/roomQrAccess";
 import { hasRoomFolioAccess } from "../features/folios/folioAccess";
 import { hasEventManagementAccess } from "../features/events/eventsAccess";
+import { hasChannelManagerAccess } from "../features/channelManager/channelManagerAccess";
 import {
   FEATURE_KEYS,
   hasAvailableFeature,
@@ -44,9 +46,10 @@ const HOTEL_ONLY_NAV_ITEMS = Object.freeze([
   { to: "/", icon: LayoutGrid, label: "Hotel Overview" },
   { to: HOTEL_ONLY_NAV_PATHS[0], icon: BedDouble, label: "Rooms" },
   { to: HOTEL_ONLY_NAV_PATHS[1], icon: CalendarCheck2, label: "Bookings" },
-  { to: HOTEL_ONLY_NAV_PATHS[2], icon: QrCode, label: "Room QR" },
-  { to: HOTEL_ONLY_NAV_PATHS[3], icon: FileText, label: "Room Billing" },
-  { to: HOTEL_ONLY_NAV_PATHS[4], icon: ContactRound, label: "Guests" },
+  { to: HOTEL_ONLY_NAV_PATHS[2], icon: Cable, label: "Channel Manager" },
+  { to: HOTEL_ONLY_NAV_PATHS[3], icon: QrCode, label: "Room QR" },
+  { to: HOTEL_ONLY_NAV_PATHS[4], icon: FileText, label: "Room Billing" },
+  { to: HOTEL_ONLY_NAV_PATHS[5], icon: ContactRound, label: "Guests" },
   { to: "/profile", icon: UserRound, label: "Profile" },
 ]);
 
@@ -63,6 +66,7 @@ function formatExpiry(value) {
 function buildRestaurantNavItems(user, {
   showRoomsManagement,
   showBookingManagement,
+  showChannelManager,
   showRoomQrManagement,
   showRoomFolioManagement,
   showGuestManagement,
@@ -123,6 +127,13 @@ function buildRestaurantNavItems(user, {
   }
   if (showBookingManagement) {
     items.push({ to: "/bookings", icon: CalendarCheck2, label: "Bookings" });
+  }
+  if (showChannelManager && ["OWNER", "MANAGER"].includes(user?.role)) {
+    items.push({
+      to: "/channel-manager",
+      icon: Cable,
+      label: "Channel Manager",
+    });
   }
   if (showRoomQrManagement) {
     items.push({ to: "/room-qr", icon: QrCode, label: "Room QR" });
@@ -187,8 +198,16 @@ export default function Sidebar({ closeMobileSidebar }) {
   const showRoomsManagement = !isSuperAdmin && hasRoomManagementAccess(user);
   const showGuestManagement = !isSuperAdmin && hasGuestManagementAccess(user);
   const showBookingManagement = !isSuperAdmin && hasRoomBookingAccess(user);
+  const showChannelManager = !isSuperAdmin && hasChannelManagerAccess(user);
   const showRoomQrManagement = !isSuperAdmin && hasRoomQrAccess(user);
   const showRoomFolioManagement = !isSuperAdmin && hasRoomFolioAccess(user);
+
+  const hotelOnlyNavItems = HOTEL_ONLY_NAV_ITEMS.filter((item) => {
+    if (item.to === "/channel-manager") {
+      return showChannelManager && canManageStaff;
+    }
+    return true;
+  });
 
   const navItems = isSuperAdmin
     ? [
@@ -202,10 +221,15 @@ export default function Sidebar({ closeMobileSidebar }) {
           icon: Package,
           label: "Supply Management",
         },
+        {
+          to: "/super-admin/channel-manager",
+          icon: Cable,
+          label: "Channel Manager",
+        },
       ]
     : hotelOnlyPlan
       ? [
-          ...HOTEL_ONLY_NAV_ITEMS,
+          ...hotelOnlyNavItems,
           ...(canManageStaff
             ? [{ to: "/staff", icon: Users, label: "Staff" }]
             : []),
@@ -213,6 +237,7 @@ export default function Sidebar({ closeMobileSidebar }) {
       : buildRestaurantNavItems(user, {
           showRoomsManagement,
           showBookingManagement,
+          showChannelManager,
           showRoomQrManagement,
           showRoomFolioManagement,
           showGuestManagement,

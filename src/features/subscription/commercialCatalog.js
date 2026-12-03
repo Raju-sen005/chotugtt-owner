@@ -22,6 +22,7 @@ export const FEATURE_LABELS = Object.freeze({
   GUEST_MANAGEMENT: "Guest management",
   ROOM_QR_ORDERING: "Room QR ordering",
   ROOM_FOLIO: "Room folio / room billing",
+  CHANNEL_MANAGER: "Channel Manager",
 });
 
 export const RESTAURANT_STARTER_FEATURE_KEYS = Object.freeze([
@@ -57,6 +58,7 @@ export const HOTEL_STARTER_FEATURE_KEYS = Object.freeze([
 
 export const HOTEL_GROWTH_FEATURE_KEYS = Object.freeze([
   ...HOTEL_STARTER_FEATURE_KEYS,
+  "CHANNEL_MANAGER",
 ]);
 
 export const TIER_FEATURE_KEYS = Object.freeze({
@@ -67,12 +69,15 @@ export const TIER_FEATURE_KEYS = Object.freeze({
   HOTEL_GROWTH: HOTEL_GROWTH_FEATURE_KEYS,
 });
 
-export const CHANNEL_MANAGER_COMING_SOON = Object.freeze({
+export const CHANNEL_MANAGER_AVAILABLE = Object.freeze({
   label: "Channel Manager",
-  status: "Coming Soon",
+  status: "Available",
   detail:
-    "Included in Hotel Growth commercial scope when a real OTA integration ships. Not available yet — not an active entitlement.",
+    "Channex Channel Manager for Hotel Growth / Resort plans with Room Booking. Configure mapping under Channel Manager in the hotel admin.",
 });
+
+/** @deprecated Use CHANNEL_MANAGER_AVAILABLE */
+export const CHANNEL_MANAGER_COMING_SOON = CHANNEL_MANAGER_AVAILABLE;
 
 /** Approved annual INR amounts (must match backend subscriptionPlans.js). */
 export const APPROVED_ANNUAL_PRICES = Object.freeze({
@@ -102,7 +107,7 @@ const labelsForKeys = (keys) => keys.map((key) => FEATURE_LABELS[key] || key);
 const plan = (partial) =>
   Object.freeze({
     purchasable: true,
-    channelManagerComingSoon: false,
+    channelManagerAvailable: false,
     ...partial,
     featureKeys: Object.freeze([...(partial.featureKeys || [])]),
     featureLabels: Object.freeze([...(partial.featureLabels || [])]),
@@ -169,11 +174,11 @@ export const FOUNDATION_COMMERCIAL_PLANS = Object.freeze([
     category: "HOTEL",
     hotelTier: "HOTEL_GROWTH",
     description:
-      "Everything in Hotel Starter. Channel Manager is Coming Soon — not a working OTA integration yet.",
+      "Everything in Hotel Starter, plus Channel Manager for OTA inventory sync.",
     featureKeys: [...HOTEL_GROWTH_FEATURE_KEYS],
     featureLabels: labelsForKeys(HOTEL_GROWTH_FEATURE_KEYS),
-    highlightLabels: ["Channel Manager (Coming Soon)"],
-    channelManagerComingSoon: true,
+    highlightLabels: ["Channel Manager"],
+    channelManagerAvailable: true,
   }),
   plan({
     code: "RESORT_RESTAURANT_STARTER_HOTEL_STARTER",
@@ -227,14 +232,14 @@ export const FOUNDATION_COMMERCIAL_PLANS = Object.freeze([
     restaurantTier: "RESTAURANT_STARTER",
     hotelTier: "HOTEL_GROWTH",
     description:
-      "Restaurant Starter plus Hotel Growth. Channel Manager Coming Soon.",
+      "Restaurant Starter plus Hotel Growth, including Channel Manager.",
     featureKeys: [...unionKeys("RESTAURANT_STARTER", "HOTEL_GROWTH")],
     featureLabels: [
       ...labelsForKeys(unionKeys("RESTAURANT_STARTER", "HOTEL_GROWTH")),
       "Live order management",
     ],
-    highlightLabels: ["Channel Manager (Coming Soon)"],
-    channelManagerComingSoon: true,
+    highlightLabels: ["Channel Manager"],
+    channelManagerAvailable: true,
   }),
   plan({
     code: "RESORT_RESTAURANT_GROWTH_HOTEL_GROWTH",
@@ -243,14 +248,14 @@ export const FOUNDATION_COMMERCIAL_PLANS = Object.freeze([
     restaurantTier: "RESTAURANT_GROWTH",
     hotelTier: "HOTEL_GROWTH",
     description:
-      "Restaurant Growth plus Hotel Growth. Channel Manager Coming Soon.",
+      "Restaurant Growth plus Hotel Growth, including Channel Manager.",
     featureKeys: [...unionKeys("RESTAURANT_GROWTH", "HOTEL_GROWTH")],
     featureLabels: [
       ...labelsForKeys(unionKeys("RESTAURANT_GROWTH", "HOTEL_GROWTH")),
       "Live order management",
     ],
-    highlightLabels: ["Captain app", "Channel Manager (Coming Soon)"],
-    channelManagerComingSoon: true,
+    highlightLabels: ["Captain app", "Channel Manager"],
+    channelManagerAvailable: true,
   }),
   plan({
     code: "RESORT_RESTAURANT_PRO_HOTEL_GROWTH",
@@ -259,14 +264,14 @@ export const FOUNDATION_COMMERCIAL_PLANS = Object.freeze([
     restaurantTier: "RESTAURANT_PRO",
     hotelTier: "HOTEL_GROWTH",
     description:
-      "Restaurant Pro plus Hotel Growth. Channel Manager Coming Soon.",
+      "Restaurant Pro plus Hotel Growth, including Channel Manager.",
     featureKeys: [...unionKeys("RESTAURANT_PRO", "HOTEL_GROWTH")],
     featureLabels: [
       ...labelsForKeys(unionKeys("RESTAURANT_PRO", "HOTEL_GROWTH")),
       "Live order management",
     ],
-    highlightLabels: ["Event management", "Channel Manager (Coming Soon)"],
-    channelManagerComingSoon: true,
+    highlightLabels: ["Event management", "Channel Manager"],
+    channelManagerAvailable: true,
   }),
 ]);
 
@@ -300,8 +305,13 @@ export function getFoundationCommercialPlan(code) {
   return FOUNDATION_COMMERCIAL_PLANS.find((p) => p.code === code) || null;
 }
 
+export function getChannelManagerAvailablePlans() {
+  return FOUNDATION_COMMERCIAL_PLANS.filter((p) => p.channelManagerAvailable);
+}
+
+/** @deprecated Use getChannelManagerAvailablePlans */
 export function getChannelManagerComingSoonPlans() {
-  return FOUNDATION_COMMERCIAL_PLANS.filter((p) => p.channelManagerComingSoon);
+  return getChannelManagerAvailablePlans();
 }
 
 export function mergeServerPlanWithCopy(serverPlan) {
